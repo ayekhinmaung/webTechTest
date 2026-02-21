@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Explore Places</title>
+
+  <!-- Font Awesome for heart icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+  />
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    .filter-search-container {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-top: 30px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      color: #63e6be;
+      margin-bottom: 20px;
+    }
+
+    /* Mode Select Buttons */
+    .mode-buttons {
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      background-color: #63e6be;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      color: white;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .mode-btn.active {
+      background-color: #a0a9f0;
+    }
+
+    /* Search input */
+    #searchInput {
+      padding: 10px 20px;
+      width: 300px;
+      border: 2px solid #a0a9f0;
+      border-radius: 30px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .filter-buttons {
+      margin-top: 10px;
+    }
+
+    .filter-btn {
+      background-color: #63e6be;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      color: white;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .filter-btn.active {
+      background-color: #a0a9f0;
+    }
+
+    /* Places Grid */
+    .card-container {
+      max-width: 1000px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .place-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .place-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .place-image img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .place-info {
+      padding: 0px 15px 15px 15px;
+    }
+
+    .place-info h3 {
+      color: #63e6be;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+
+    .place-info p {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .place-tag {
+      background-color: #a0a9f0;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    .save-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .save-icon.active {
+      transform: scale(1.3);
+    }
+
+    /* Spin Wheel */
+    .spin-section {
+      padding: 30px;
+      text-align: center;
+    }
+
+    .wheel-container {
+      position: relative;
+      margin: 20px auto;
+    }
+
+    #spinButton {
+      margin-top: 20px;
+      padding: 10px 30px;
+      background-color: #63e6be;
+      border: none;
+      border-radius: 20px;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #a0a9f0;
+    }
+
+    canvas#wheel {
+      border: 10px solid #63e6be;
+      border-radius: 50%;
+      background-color: #f9f9f9;
+      box-shadow: 0 0 20px #63e6beaa;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="filter-search-container">
+      <h2 class="section-title">🌎 Explore Popular Places</h2>
+
+      <div class="mode-buttons">
+        <button class="mode-btn active" id="searchModeBtn">Search 🔎</button>
+        <button class="mode-btn" id="randomModeBtn">Random 🎯</button>
+      </div>
+
+      <div id="searchSection">
+        <input type="text" id="searchInput" placeholder="Search by country..." />
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-category="all">All</button>
+          <button class="filter-btn" data-category="city">City 🏙️</button>
+          <button class="filter-btn" data-category="historical">Historical 🏛️</button>
+          <button class="filter-btn" data-category="beach">Beach 🏖️</button>
+          <button class="filter-btn" data-category="adventure">Adventure 🧗</button>
+          <button class="filter-btn" data-category="nature">Nature 🌲</button>
+        </div>
+      </div>
+
+      <div id="randomSection" style="display:none;">
+        <section class="spin-section">
+          <p>Spin your next destination! 🏖️</p>
+          <div class="wheel-container">
+            <canvas id="wheel" width="300" height="300"></canvas> <br>
+            <button onclick="spinWheel()" id="spinButton">❄️ Spin Me!</button>
+            <div id="result"></div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <div class="card-container">
+      <div class="place-grid" id="placeGrid">
+        <!-- Example place cards -->
+        <div class="place-card" data-category="beach" data-country="Thailand">
+          <div class="place-image" onclick="goToDetail('phuket.html')">
+            <img src="./photos/Japan.jpeg" alt="Phuket" />
+          </div>
+          <div class="place-info">
+            <h3 onclick="goToDetail('phuket.html')">Phuket</h3>
+            <p>Beach vibes, blue oceans, and paradise.</p>
+            <span class="place-tag">Beach</span>
+            <span class="place-tag">Thailand</span>
+          </div>
+          <div class="save-icon" onclick="toggleSave(this)">
+            <i class="fa-regular fa-heart" style="color: #f33f48"></i>
+          </div>
+        </div>
+
+        <div class="place-card" data-category="historical" data-country="Japan">
+          <div class="place-image" onclick="goToDetail('paris.html')">
+            <img src="./photos/Japan.jpeg" alt="Paris" />
+          </div>
+          <div class="place-info">
+            <h3 onclick="goToDetail('paris.html')">Paris</h3>
+            <p>Romantic streets and ancient architecture.</p>
+            <span class="place-tag">Historical</span>
+            <span class="place-tag">France</span>
+          </div>
+          <div class="save-icon" onclick="toggleSave(this)">
+            <i class="fa-regular fa-heart" style="color: #f33f48"></i>
+          </div>
+        </div>
+
+        <div class="place-card" data-category="historical" data-country="Japan">
+          <div class="place-image" onclick="goToDetail('paris.html')">
+            <img src="./photos/Japan.jpeg" alt="Paris" />
+          </div>
+          <div class="place-info">
+            <h3 onclick="goToDetail('paris.html')">Paris</h3>
+            <p>Romantic streets and ancient architecture.</p>
+            <span class="place-tag">Historical</span>
+            <span class="place-tag">France</span>
+          </div>
+          <div class="save-icon" onclick="toggleSave(this)">
+            <i class="fa-regular fa-heart" style="color: #f33f48"></i>
+          </div>
+        </div>
+
+        <div class="place-card" data-category="city" data-country="Japan">
+          <div class="place-image" onclick="goToDetail('paris.html')">
+            <img src="./photos/Japan.jpeg" alt="Paris" />
+          </div>
+          <div class="place-info">
+            <h3 onclick="goToDetail('paris.html')">Paris</h3>
+            <p>Romantic streets and ancient architecture.</p>
+            <span class="place-tag">Historical</span>
+            <span class="place-tag">France</span>
+          </div>
+          <div class="save-icon" onclick="toggleSave(this)">
+            <i class="fa-regular fa-heart" style="color: #f33f48"></i>
+          </div>
+        </div>
+
+        <!-- Add more place cards -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <script>
+    // Spin wheel setup
+    const options = ["Thailand", "Korea", "Japan", "China", "Myanmar", "Singapore"];
+    let startAngle = 0;
+    let spinTimeout = null;
+    let spinAngleStart = 0;
+    let spinTime = 0;
+    let spinTimeTotal = 0;
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+
+    function drawRouletteWheel() {
+      const arc = Math.PI / (options.length / 2);
+      ctx.clearRect(0, 0, 300, 300);
+      options.forEach((option, i) => {
+        const angle = startAngle + i * arc;
+        ctx.fillStyle = i % 2 == 0 ? "#63e6be" : "#a0a9f0";
+        ctx.beginPath();
+        ctx.moveTo(150, 150);
+        ctx.arc(150, 150, 150, angle, angle + arc, false);
+        ctx.lineTo(150, 150);
+        ctx.fill();
+
+        ctx.save();
+        ctx.fillStyle = "white";
+        ctx.font = "bold 14px sans-serif";
+        ctx.translate(150 + Math.cos(angle + arc / 2) * 100,
+                       150 + Math.sin(angle + arc / 2) * 100);
+        ctx.rotate(angle + arc / 2 + Math.PI / 2);
+        ctx.fillText(option, -ctx.measureText(option).width / 2, 0);
+        ctx.restore();
+      });
+    }
+
+    function rotateWheel() {
+      spinTime += 30;
+      if (spinTime >= spinTimeTotal) {
+        stopRotateWheel();
+        return;
+      }
+      const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+      startAngle += (spinAngle * Math.PI / 180);
+      drawRouletteWheel();
+      spinTimeout = setTimeout(rotateWheel, 30);
+    }
+
+    function stopRotateWheel() {
+      clearTimeout(spinTimeout);
+      const degrees = startAngle * 180 / Math.PI + 90;
+      const arcd = 360 / options.length;
+      const index = Math.floor((360 - (degrees % 360)) / arcd);
+      document.getElementById("result").innerHTML = `🎉 You got: <span style="color: #63e6be">${options[index]}</span>! 🎉`;
+      filterByRandomCountry(options[index]);
+      launchConfetti();
+    }
+
+    function easeOut(t, b, c, d) {
+      t /= d;
+      t--;
+      return c * (t * t * t + 1) + b;
+    }
+
+    function spinWheel() {
+      spinAngleStart = Math.random() * 3000 + 2000;
+      spinTime = 0;
+      spinTimeTotal = 2000;
+      rotateWheel();
+    }
+
+    function launchConfetti() {
+      const duration = 2 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+        const particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+      }, 250);
+    }
+
+    drawRouletteWheel();
+
+    // Filter Functions
+    function goToDetail(url) {
+      window.location.href = url;
+    }
+
+    function toggleSave(icon) {
+      const placeName = icon.parentElement.querySelector("h3").innerText.trim();
+      let savedPlaces = JSON.parse(localStorage.getItem("savedPlaces")) || [];
+
+      if (savedPlaces.includes(placeName)) {
+        savedPlaces = savedPlaces.filter((name) => name !== placeName);
+        icon.classList.remove("active");
+        icon.innerHTML = `<i class="fa-regular fa-heart" style="color: #f33f48;"></i>`;
+      } else {
+        savedPlaces.push(placeName);
+        icon.classList.add("active");
+        icon.innerHTML = `<i class="fa-solid fa-heart" style="color: #f33f48;"></i>`;
+      }
+
+      localStorage.setItem("savedPlaces", JSON.stringify(savedPlaces));
+    }
+
+    function loadSavedPlaces() {
+      const savedPlaces = JSON.parse(localStorage.getItem("savedPlaces")) || [];
+      document.querySelectorAll(".save-icon").forEach((icon) => {
+        const placeName = icon.parentElement.querySelector("h3").innerText.trim();
+        if (savedPlaces.includes(placeName)) {
+          icon.classList.add("active");
+          icon.innerHTML = `<i class="fa-solid fa-heart" style="color: #f33f48;"></i>`;
+        } else {
+          icon.classList.remove("active");
+          icon.innerHTML = `<i class="fa-regular fa-heart" style="color: #f33f48;"></i>`;
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("searchInput");
+      const buttons = document.querySelectorAll(".filter-btn");
+      const cards = document.querySelectorAll(".place-card");
+
+      buttons.forEach(button => {
+        button.addEventListener("click", function() {
+          buttons.forEach(btn => btn.classList.remove("active"));
+          this.classList.add("active");
+          filterPlaces();
+        });
+      });
+
+      searchInput.addEventListener("input", filterPlaces);
+
+      loadSavedPlaces();
+
+      // Switch Mode
+      document.getElementById("searchModeBtn").addEventListener("click", function() {
+        document.getElementById("searchSection").style.display = "block";
+        document.getElementById("randomSection").style.display = "none";
+        this.classList.add("active");
+        document.getElementById("randomModeBtn").classList.remove("active");
+        document.getElementById("searchInput").value = "";
+        filterPlaces();
+      });
+
+      document.getElementById("randomModeBtn").addEventListener("click", function() {
+        document.getElementById("searchSection").style.display = "none";
+        document.getElementById("randomSection").style.display = "block";
+        this.classList.add("active");
+        document.getElementById("searchModeBtn").classList.remove("active");
+      });
+
+      function filterPlaces() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const activeCategory = document.querySelector(".filter-btn.active").getAttribute("data-category");
+
+        cards.forEach(card => {
+          const cardCategory = card.getAttribute("data-category");
+          const cardCountry = card.getAttribute("data-country").toLowerCase();
+          const matchesCategory = activeCategory === "all" || cardCategory === activeCategory;
+          const matchesSearch = searchTerm === "" || cardCountry.includes(searchTerm);
+
+          if (matchesCategory && matchesSearch) {
+            card.style.display = "block";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      }
+
+      window.filterByRandomCountry = function (country) {
+        cards.forEach(card => {
+          const cardCountry = card.getAttribute("data-country").toLowerCase();
+          if (cardCountry === country.toLowerCase()) {
+            card.style.display = "block";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      };
+    });
+  </script>
+</body>
+</html>

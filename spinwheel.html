@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel</title>
+
+    <style>
+        /* spin wheel */
+
+.spin-section {
+  padding: 30px;
+font-family: 'Poppins', sans-serif;
+text-align: center;
+}
+
+.spin-section h1 {
+font-size: 2.8rem;
+color: #3AC6A2;
+margin-bottom: 10px;
+}
+
+.spin-section p {
+font-size: 1.2rem;
+color: #a0a9f0;
+margin-bottom: 30px;
+}
+
+.wheel-container {
+position: relative;
+margin: 20px auto;
+}
+
+#spinButton {
+margin-top: 20px;
+padding: 10px 30px;
+background-color: #63E6BE;
+border: none;
+border-radius: 20px;
+color: white;
+font-size: 18px;
+cursor: pointer;
+box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#result {
+margin-top: 20px;
+font-size: 22px;
+font-weight: bold;
+color: #a0a9f0;
+}
+
+canvas#wheel {
+border: 10px solid #63E6BE;
+border-radius: 50%;
+background-color: #f9f9f9;
+box-shadow: 0 0 20px #63E6BEaa;
+}
+    </style>
+</head>
+<body>
+    <section class="spin-section">
+        <h1>✨ Random Destinations ✨</h1>
+        <p>Spin your next happy place! 🏖️</p>
+      
+        <div class="wheel-container">
+          <canvas id="wheel" width="300" height="300"></canvas> <br>
+          <button onclick="spinWheel()" style="text-align: center;" id="spinButton">❄️ Spin Me!</button>
+          <div id="result"></div>
+        </div>
+      </section>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    // --- Spin Wheel Setup ---
+    const options = ["City 🏙️", "Beach 🏖️", "Relax 🧘", "Adventure 🏕️", "Food Tour 🍣", "Nature 🌲"];
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+  
+    let startAngle = 0;
+    let spinTimeout = null;
+    let spinAngleStart = 0;
+    let spinTime = 0;
+    let spinTimeTotal = 0;
+  
+    // Load spin sound
+    const spinSound = new Audio('sound/coin-upaif-14631.mp3');
+  
+    function drawRouletteWheel() {
+      const arc = Math.PI / (options.length / 2);
+      ctx.clearRect(0, 0, 300, 300);
+  
+      options.forEach((option, i) => {
+        const angle = startAngle + i * arc;
+        ctx.fillStyle = i % 2 === 0 ? "#63E6BE" : "#a0a9f0";
+  
+        ctx.beginPath();
+        ctx.moveTo(150, 150);
+        ctx.arc(150, 150, 150, angle, angle + arc, false);
+        ctx.lineTo(150, 150);
+        ctx.fill();
+  
+        ctx.save();
+        ctx.fillStyle = "white";
+        ctx.font = "bold 14px sans-serif";
+        ctx.translate(
+          150 + Math.cos(angle + arc / 2) * 100,
+          150 + Math.sin(angle + arc / 2) * 100
+        );
+        ctx.rotate(angle + arc / 2 + Math.PI / 2);
+        ctx.fillText(option, -ctx.measureText(option).width / 2, 0);
+        ctx.restore();
+      });
+  
+      // Center circle
+      ctx.beginPath();
+      ctx.arc(150, 150, 30, 0, 2 * Math.PI);
+      ctx.fillStyle = "#63E6BE";
+      ctx.fill();
+    }
+  
+    function easeOut(t, b, c, d) {
+      t /= d;
+      t--;
+      return c * (t * t * t + 1) + b;
+    }
+  
+    function rotateWheel() {
+      spinTime += 30;
+  
+      if (spinTime >= spinTimeTotal) {
+        stopRotateWheel();
+        return;
+      }
+  
+      const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+      startAngle += (spinAngle * Math.PI) / 180;
+      drawRouletteWheel();
+      spinTimeout = setTimeout(rotateWheel, 30);
+    }
+  
+    function stopRotateWheel() {
+      clearTimeout(spinTimeout);
+  
+      const degrees = startAngle * 180 / Math.PI + 90;
+      const arcd = 360 / options.length;
+      const index = Math.floor((360 - (degrees % 360)) / arcd);
+  
+      document.getElementById("result").innerHTML = `🎉 You got: <span style="color: #63E6BE">${options[index]}</span>! 🎉`;
+      launchConfetti(); // Confetti party!
+    }
+  
+    function spinWheel() {
+      spinAngleStart = Math.random() * 3000 + 2000; // Random initial speed
+      spinTime = 0;
+      spinTimeTotal = 2000; // 2 seconds spin time
+      rotateWheel();
+  
+      spinSound.play(); // Play spin sound
+    }
+  
+    drawRouletteWheel(); // Initial draw
+  
+    // --- Confetti Animation ---
+    function launchConfetti() {
+      const duration = 2 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+  
+      const interval = setInterval(function () {
+        const timeLeft = animationEnd - Date.now();
+  
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+        }
+  
+        const particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, {
+          particleCount,
+          origin: { x: Math.random(), y: Math.random() - 0.2 }
+        }));
+      }, 250);
+    }
+</script>
+</html>

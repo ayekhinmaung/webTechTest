@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .homepage-hero {
+        position: relative;
+        height: 100vh;
+        background: linear-gradient(to bottom, #aee1f9, #ffffff);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cute-title {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #333;
+        text-align: center;
+        margin-bottom: 20px;
+        animation: fadeIn 2s ease-in-out;
+      }
+
+      /* Floating Elements */
+      .cloud {
+        position: absolute;
+        width: 130px;
+        height: 100px;
+        background-size: cover;
+        background-repeat: no-repeat;
+        animation: float 10s infinite linear;
+      }
+
+      .cloud {
+        background-image: url("./photos/cloud.png");
+        mix-blend-mode: screen; /* or lighten, overlay, multiply, etc */
+      }
+
+      /* Sparkling Stars */
+      .stars {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .star {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.8;
+        animation: twinkle 2s infinite ease-in-out alternate,
+          moveStar 20s linear infinite;
+      }
+
+      #cursor {
+        display: inline-block;
+        margin-left: 5px;
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        50%,
+        100% {
+          opacity: 1;
+        }
+        25%,
+        75% {
+          opacity: 0;
+        }
+      }
+
+      /* Twinkle Animation */
+      @keyframes twinkle {
+        from {
+          opacity: 0.2;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Slow Floating Motion */
+      @keyframes moveStar {
+        0% {
+          transform: translateY(0px);
+        }
+        100% {
+          transform: translateY(100px);
+        }
+      }
+
+      /* Animations */
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="homepage-hero">
+      <!-- Animated Text -->
+      <h1 id="animated-text" class="cute-title">
+        Where will you go today <span id="cursor">|</span>
+      </h1>
+
+      <!-- Background Decorations -->
+      <div class="cloud" style="top: 20%; left: 10%"></div>
+      <div class="cloud" style="top: 60%; left: 70%"></div>
+
+      <!-- Background Stars -->
+      <div class="stars">
+        <div class="star" style="top: 10%; left: 20%"></div>
+        <div class="star" style="top: 30%; left: 80%"></div>
+        <div class="star" style="top: 70%; left: 40%"></div>
+        <div class="star" style="top: 50%; left: 60%"></div>
+        <div class="star" style="top: 80%; left: 40%"></div>
+      </div>
+    </div>
+  </body>
+
+  <script>
+    const destinations = ["Paris?", "Tokyo?", "Bali?", "New York?", "Rome?"];
+    let count = 0;
+    let index = 0;
+    let currentText = "";
+    let letter = "";
+
+    (function type() {
+      if (count === destinations.length) {
+        count = 0;
+      }
+      currentText = destinations[count];
+      letter = currentText.slice(0, ++index);
+
+      document.getElementById(
+        "animated-text"
+      ).childNodes[0].nodeValue = `Where will you go today ${letter}`;
+
+      if (letter.length === currentText.length) {
+        count++;
+        index = 0;
+        setTimeout(type, 1500);
+      } else {
+        setTimeout(type, 150);
+      }
+    })();
+  </script>
+</html>

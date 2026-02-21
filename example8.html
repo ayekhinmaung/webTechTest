@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+ <html lang="en">
+  <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+   />
+   <title>Home</title>
+  <style>
+    /* Reset */
+* {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+}
+
+body {
+ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+ line-height: 1.6;
+ background-color: #f8f8f8; /* Light gray background */
+}
+
+a {
+ text-decoration: none;
+}
+
+header {
+ background-color: #fff; /* White header */
+ box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+ position: sticky;
+ top: 0;
+ z-index: 100;
+}
+
+.header-content {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 1rem 2rem;
+}
+
+.logo {
+ font-size: 1.5rem;
+ font-weight: bold;
+ color: #333;
+ display: flex; /* Added to align logo elements */
+ align-items: center; /* Added to align logo elements */
+}
+
+.logo img {
+ margin-right: 10px; /* Spacing between image and text */
+}
+
+nav {
+ display: flex;
+}
+
+nav ul {
+ display: flex;
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ gap: 1.5rem;
+}
+
+nav a {
+ color: #555;
+ padding: 0.5rem 1rem;
+ transition: color 0.3s ease;
+}
+
+nav a:hover {
+ color: #007bff; /* Blue hover */
+}
+
+/* Hamburger Menu */
+.hamburger {
+ display: none;
+ flex-direction: column;
+ cursor: pointer;
+ gap: 0.3rem;
+}
+
+.bar {
+ height: 3px;
+ width: 25px;
+ background-color: #333;
+ transition: all 0.3s ease-in-out;
+}
+
+/* Mobile Styles */
+@media (max-width: 768px) {
+ nav {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: #fff;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
+ }
+
+ nav.active {
+  display: flex;
+ }
+
+ .hamburger {
+  display: flex;
+ }
+}
+
+/* Dropdown */
+.dropdown {
+ position: relative;
+}
+
+.dropdown-btn {
+ cursor: pointer;
+}
+
+.dropdown-content {
+ position: absolute;
+ top: 100%;
+ right: 0;
+ background-color: #fff;
+ border: 1px solid #ccc;
+ border-radius: 4px;
+ box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+ display: none;
+ min-width: 180px; /* Increased width */
+}
+
+.dropdown-content.active {
+ display: block;
+}
+
+.dropdown-content a {
+ display: block;
+ padding: 0.5rem 1rem;
+ color: #333;
+ transition: background-color 0.2s ease;
+}
+
+.dropdown-content a:hover {
+ background-color: #f0f0f0;
+}
+
+.dropdown-header {
+ padding: 10px;
+ border-bottom: 1px solid #eee;
+}
+
+.dropdown-header strong {
+ display: block;
+ color: #3AC6A2; /* Or your preferred color */
+}
+
+.dropdown-header small {
+ color: #888;
+}
+
+.dropdown-content .logout-btn {
+ background-color: #63E6BE;
+ color: white;
+ border: none;
+ padding: 10px;
+ width: calc(100% - 20px);
+ margin: 10px;
+ border-radius: 4px;
+ cursor: pointer;
+}
+
+/* Main Content */
+main {
+ padding: 2rem;
+}
+
+/* Footer */
+footer {
+ text-align: center;
+ padding: 1rem;
+ background-color: #eee;
+ margin-top: auto;
+}
+  </style>
+  </head>
+  <body>
+    <header>
+        <div class="header-content">
+         <div class="logo">
+          <img
+           src="photos/main-logo.GIF"
+           style="width: 55px; height: 42px"
+           alt="Travel Logo"
+          />
+          <h3>Your Travel Bucket</h3>
+         </div>
+         <nav>
+          <ul>
+           <li><a href="#">Home</a></li>
+           <li><a href="../destination.html">Destinations</a></li>
+           <li><a href="#">Your Bucket</a></li>
+          </ul>
+         </nav>
+         <div class="hamburger">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+         </div>
+         <div class="dropdown">
+          <button class="dropdown-btn">
+           <i class="fas fa-user-circle"></i>
+          </button>
+          <div class="dropdown-content" id="dropdownMenu">
+           <div class="dropdown-header">
+            <strong>Thiri</strong>
+            <small>Staff1</small>
+           </div>
+           <a href="#"><i class="fa-solid fa-user"></i>Profile</a>
+           <a href="#"><i class="fa-solid fa-lock"></i>Change Password</a>
+           <button class="logout-btn">Log Out</button>
+          </div>
+         </div>
+        </div>
+       </header>
+
+   <main>
+    <h1>Welcome to Our Site</h1>
+    <p>
+     Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+     tempor incididunt ut labore et dolore magna aliqua.
+    </p>
+   </main>
+
+   <footer>
+    <p>&copy; 2024 My Website</p>
+   </footer>
+
+   <script>
+    const hamburger = document.querySelector('.hamburger');
+    const nav = document.querySelector('nav');
+    const dropdownBtn = document.querySelector('.dropdown-btn');
+    const dropdownContent = document.querySelector('.dropdown-content');
+
+    hamburger.addEventListener('click', () => {
+     nav.classList.toggle('active');
+    });
+
+    dropdownBtn.addEventListener('click', () => {
+     dropdownContent.classList.toggle('active');
+    });
+
+    window.addEventListener('click', (e) => {
+     if (!dropdownBtn.contains(e.target) && !dropdownContent.contains(e.target)) {
+      dropdownContent.classList.remove('active');
+     }
+    });
+   </script>
+  </body>
+ </html>

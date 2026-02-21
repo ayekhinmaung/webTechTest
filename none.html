@@ -1,0 +1,80 @@
+<!-- work -->
+
+function filterPlaces() {
+    const activeCategoryBtn = document.querySelector(".filter-buttons .filter-btn.active");
+    const placeGrid = document.getElementById('placeGrid');
+    const cards = placeGrid.querySelectorAll(".place-card");
+    const noDataMessage = document.getElementById('noDataMessage');
+    let visibleCardCount = 0;
+  
+    if (!activeCategoryBtn) return;
+  
+    const activeCategory = activeCategoryBtn.getAttribute("data-category").toLowerCase();
+    const searchInput = document.getElementById("searchInput");
+    const manualSearchCountry = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute("data-category").toLowerCase();
+      const cardCountry = card.getAttribute("data-country").toLowerCase();
+  
+      const matchesCategory = activeCategory === "all" || cardCategory === activeCategory;
+  
+      // Check if a country was selected by the spin wheel OR manually searched
+      const matchesCountry =
+        (selectedCountry === "" && manualSearchCountry === "") || // No country selected
+        (selectedCountry !== "" && cardCountry.includes(selectedCountry.toLowerCase())) || // Matched spin wheel country
+        (manualSearchCountry !== "" && cardCountry.includes(manualSearchCountry)); // Matched manual search
+  
+      const shouldDisplay = (matchesCategory && matchesCountry);
+      card.style.display = shouldDisplay ? "block" : "none";
+  
+      if (shouldDisplay) {
+        visibleCardCount++;
+      }
+    });
+  
+    // Show or hide the "No data" message based on the number of visible cards
+    if (visibleCardCount === 0) {
+      noDataMessage.style.display = "block";
+    } else {
+      noDataMessage.style.display = "none";
+    }
+  }
+
+  <!-- //not work -->
+
+  function filterPlaces() {
+    const activeCategoryBtn = document.querySelector(".filter-buttons .filter-btn.active");
+    const placeGrid = document.getElementById('placeGrid');
+    const cards = placeGrid.querySelectorAll(".place-card");
+    const noDataMessage = document.getElementById('noDataMessage');
+    let visibleCardCount = 0;
+
+    if (!activeCategoryBtn) return;
+
+    const activeCategory = activeCategoryBtn.getAttribute("data-category").toLowerCase();
+    const searchInput = document.getElementById("searchInput");
+    const selectedCountry = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute("data-category").toLowerCase();
+      const cardCountry = card.getAttribute("data-country").toLowerCase();
+
+      const matchesCategory = activeCategory === "all" || cardCategory === activeCategory;
+      const matchesCountry = selectedCountry === "" || cardCountry.includes(selectedCountry);
+
+      const shouldDisplay = (matchesCategory && matchesCountry);
+      card.style.display = shouldDisplay ? "block" : "none";
+
+      if (shouldDisplay) {
+        visibleCardCount++;
+      }
+    });
+
+    // Show or hide the "No data" message based on the number of visible cards
+    if (visibleCardCount === 0) {
+      noDataMessage.style.display = "block";
+    } else {
+      noDataMessage.style.display = "none";
+    }
+  }
